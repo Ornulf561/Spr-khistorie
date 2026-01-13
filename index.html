@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Språkhistorie-Quiz (9. trinn)</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding: 20px; }
+        .quiz-container { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 600px; width: 100%; }
+        h1 { color: #2c3e50; text-align: center; }
+        .question { margin-bottom: 20px; display: none; }
+        .active { display: block; }
+        .options button { display: block; width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; background: #fff; cursor: pointer; transition: background 0.3s; }
+        .options button:hover { background: #e9ecef; }
+        .result { text-align: center; font-weight: bold; font-size: 1.2rem; }
+        .feedback { margin-top: 10px; padding: 10px; border-radius: 4px; display: none; }
+        #next-btn { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; float: right; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>Språkhistorie-Quiz</h1>
+    <div id="quiz-content">
+        </div>
+    <div id="feedback" class="feedback"></div>
+    <button id="next-btn" style="display:none;" onclick="nextQuestion()">Neste spørsmål</button>
+    <div id="final-result" class="result"></div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "Hva het språket vi snakket i Norge i vikingtiden (ca. 800-1350)?",
+            a: ["Urnordisk", "Norrønt", "Dansk-norsk", "Høgnorsk"],
+            correct: 1
+        },
+        {
+            q: "Hva kalles de tegnene man risset inn i stein og tre før det latinske alfabetet kom?",
+            a: ["Hieroglyfer", "Kileskrift", "Runer", "Snorre-skrift"],
+            correct: 2
+        },
+        {
+            q: "Hvorfor ble dansk skriftspråk i Norge etter 1380?",
+            a: ["Nordmenn likte dansk bedre", "Norge kom i union med Danmark", "Svartedauden drepte alle som kunne skrive norsk", "Begge de to siste svarene er riktige"],
+            correct: 3
+        },
+        {
+            q: "Hvem regnes som 'faren' til nynorsken (landsmålet)?",
+            a: ["Knud Knudsen", "Henrik Ibsen", "Ivar Aasen", "Bjørnstjerne Bjørnson"],
+            correct: 2
+        },
+        {
+            q: "Hva var Knud Knudsen sitt mål for det norske språket?",
+            a: ["Å lage et helt nytt språk basert på dialekter", "Å fornorske det danske skriftspråket gradvis", "Å tvinge alle til å snakke bergensk", "Å gå tilbake til norrønt"],
+            correct: 1
+        }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const qContent = document.getElementById('quiz-content');
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        
+        feedback.style.display = 'none';
+        nextBtn.style.display = 'none';
+        
+        if(currentIdx < questions.length) {
+            const item = questions[currentIdx];
+            let html = `<div class="question active">
+                            <p><strong>Spørsmål ${currentIdx + 1}:</strong> ${item.q}</p>
+                            <div class="options">`;
+            item.a.forEach((opt, i) => {
+                html += `<button onclick="checkAnswer(${i})">${opt}</button>`;
+            });
+            html += `</div></div>`;
+            qContent.innerHTML = html;
+        } else {
+            showFinalResult();
+        }
+    }
+
+    function checkAnswer(idx) {
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const correctIdx = questions[currentIdx].correct;
+        
+        if(idx === correctIdx) {
+            score++;
+            feedback.innerHTML = "Riktig! 🌟";
+            feedback.style.backgroundColor = "#d4edda";
+            feedback.style.color = "#155724";
+        } else {
+            feedback.innerHTML = "Feil. Riktig svar var: " + questions[currentIdx].a[correctIdx];
+            feedback.style.backgroundColor = "#f8d7da";
+            feedback.style.color = "#721c24";
+        }
+        
+        feedback.style.display = 'block';
+        nextBtn.style.display = 'block';
+        // Deaktiver knapper etter svar
+        const buttons = document.querySelectorAll('.options button');
+        buttons.forEach(btn => btn.disabled = true);
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        loadQuestion();
+    }
+
+    function showFinalResult() {
+        const qContent = document.getElementById('quiz-content');
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('final-result').innerHTML = `Du fikk ${score} av ${questions.length} poeng!`;
+        qContent.innerHTML = "<h2>Quizen er ferdig!</h2>";
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
